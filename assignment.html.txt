@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PITCH.</title>
+  <style>
+    body { font-family: Verdana; margin: 0; background: #f2f2f2; }
+	
+   header { background: #222; color: #fff; padding: 15px; text-align: center; }
+    nav { background: #333; padding: 10px; }
+    nav a { color: #fff; margin-right: 15px; text-decoration: none; }
+    .container { padding: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 15px; }
+    .card { background: #fff; padding: 10px; border-radius: 8px; }
+    .card img { width: 100%; height: 120px; object-fit: cover; }
+    input, button, textarea { width: 100%; padding: 8px; margin-top: 8px; }
+    button { background: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    h2 { margin-top: 0; }
+    .small { font-size: 14px; color: #555; }
+  </style>
+</head>
+<body>
+<header><h1> PITCH.</h1></header>
+<nav>
+  <a href="#home">Home</a>
+  <a href="#products">Products</a>
+  <a href="#wishlist">Wishlist</a>
+  <a href="#orders">Orders</a>
+  <a href="#signup">Sign Up</a>
+  <a href="#help">Help Centre</a>
+</nav>
+<div class="container" id="home">
+  <h2>Welcome</h2>
+<p>On Demo</p>
+</div>
+<div class="container" id="products">
+  <h2>Products</h2>
+  <div class="grid" id="productGrid"></div>
+</div>
+<div class="container" id="wishlist">
+  <h2>Your Wishlist</h2>
+  <div id="wishlistBox"></div>
+</div>
+<div class="container" id="orders">
+  <h2>Your Orders</h2>
+  <div id="orderBox"></div>
+</div>
+<div class="container" id="signup">
+  <h2>Sign Up</h2>
+  <div class="card">
+    <input id="sname" placeholder="Name" required>
+    <input id="semail" placeholder="Email" type="email" required>
+    <input id="spass" placeholder="Password (min 8 chars)" type="password" required>
+    <button onclick="signUpUser()">Sign Up</button>
+    <p id="signupMsg" class="small"></p>
+  </div>
+</div>
+<div class="container" id="help">
+  <h2>Help Centre</h2>
+  <div class="card">
+    <input id="hname" placeholder="Name">
+    <input id="hemail" placeholder="Email" type="email">
+    <textarea id="hmsg" placeholder="Describe your issue"></textarea>
+    <button onclick="sendHelp()">Submit</button>
+  </div>
+</div>
+<script>
+const products = [
+  {id:1, name:'Apple Watch', price:39999, img:'Apple watch.jpeg'},
+  {id:2, name:'Samsung AKG- Tuned IC100 Earphones', price:1899, img:'Samsung AKG earphones.jpg'},
+  {id:3, name:'Belkin USB-C to USB-C Nylon 1 metre cable', price:1099, img:'USB cable.jpeg'}
+];
+let wishlist = [];
+let orders = [];
+function renderProducts() {
+  const box = document.getElementById('productGrid');
+  box.innerHTML = '';
+  products.forEach(p => {
+    box.innerHTML += `
+      <div class='card'>
+        <img src="${p.img}">
+        <h4>${p.name}</h4>
+        <p>₹${p.price}</p>
+        <button onclick="addToWishlist(${p.id})">Add to Wishlist</button>
+        <button onclick="placeOrder(${p.id})">Order</button>
+      </div>
+    `;
+  });
+}
+
+function addToWishlist(id) {
+  const item = products.find(p => p.id === id);
+  wishlist.push(item);
+  renderWishlist();
+}
+function renderWishlist() {
+  const box = document.getElementById('wishlistBox');
+  if (wishlist.length === 0) {
+    box.innerHTML = '<p>No items yet.</p>';
+    return;
+  }
+  box.innerHTML = wishlist.map(i => `<p>${i.name} - ₹${i.price}</p>`).join('');
+}
+function placeOrder(id) {
+  const item = products.find(p => p.id === id);
+  orders.push(item);
+  renderOrders();
+  alert("Order placed for " + item.name);
+}
+function renderOrders() {
+  const box = document.getElementById('orderBox');
+  if (orders.length === 0) {
+    box.innerHTML = '<p>No orders placed.</p>';
+    return;
+  }
+  box.innerHTML = orders.map(i => `<p>${i.name} - ₹${i.price}</p>`).join('');
+}
+function signUpUser() {
+  const name = sname.value.trim();
+  const email = semail.value.trim();
+  const pass = spass.value;
+ if (!name || !email.includes('@') || pass.length < 6) {
+    signupMsg.textContent = "Invalid input!";
+    return;
+  }
+ localStorage.setItem('user', JSON.stringify({name,email,pass}));
+  signupMsg.textContent = "Sign Up successful!";
+}
+function sendHelp() {
+  if (!hname.value || !hemail.value || !hmsg.value) {
+    alert("Please fill all fields");
+    return;
+  }
+  alert("Your request has been submitted!");
+  hname.value = hemail.value = hmsg.value = '';
+}
+renderProducts();
+renderWishlist();
+renderOrders();
+</script>
+
+</body>
+</html>
